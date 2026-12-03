@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="구매처 단가">
+<title>구매처 단가·포장단위</title>
+<style>
+/* VOICE work — 매일 손에 쥐고 쓰는 사내 조회 도구, 군더더기 없이
+   IDEA 공구상 카운터의 단가표 바인더: 흰 표지, 주황 인덱스 탭, 규격이 찍힌 라벨
+   PICTURE 검색창 바로 아래 결과 카드 목록 자체 — 규격 라벨과 큰 주황 단가
+   COLOUR 먹색 헤더 #16181b, 회색 바탕, 흰 카드, 주황 #ee5a12 하나
+   TYPE 시스템 한글 고딕(애플 SD / 맑은 고딕) + 규격은 고정폭 숫자
+   LAYOUT 한 열, 최대 640px. 헤더(검색) 고정 → 필터 → 카드 목록 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#121417);--card:light-dark(#fff,#1c1f23);--ink:light-dark(#1d2024,#eef0f2);--sub:light-dark(#6a7079,#a3a9b1);--line:light-dark(#e3e6ea,#2e3238);--chip:light-dark(#f4f5f7,#26292e);--hd:light-dark(#ffffff,#1c1f23);--hdi:light-dark(#1d2024,#eef0f2);--fld:light-dark(#f2f3f5,#2a2e34);--tst:#2a2e34;--or:#ee5a12;--or2:light-dark(#d94e0b,#ff7a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:var(--hd);color:var(--hdi);border-bottom:1px solid var(--line);box-shadow:0 2px 10px #0000000a;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand{background:var(--or);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:6px;flex:none}
+h1{font-size:17px;font-weight:800;margin:0;flex:1;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{flex:none;background:var(--card);border:1px solid var(--line);color:var(--hdi);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:34px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;stroke:#8a9099;fill:none;stroke-width:2.2}
+#q{width:100%;height:52px;border-radius:12px;border:2px solid transparent;background:var(--fld);color:var(--ink);padding:0 46px 0 46px;font-size:17px;outline:none}
+#q:focus{border-color:var(--or);background:var(--card)}
+#q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+#q::placeholder{color:#9aa0a8}
+#clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--sub);font-size:22px;cursor:pointer;display:none}
+.hint{font-size:13px;color:var(--sub);margin-top:8px;min-height:18px}
+main{padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.vc{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 15px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer}
+.vc[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vc small{font-weight:500;opacity:.6;margin-left:4px}
+.sel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.lbl{font-size:13px;color:var(--sub);font-weight:700;margin:14px 0 6px}
+.rc{border:0;background:var(--chip);border-radius:999px;padding:0 14px;min-height:34px;font-size:14px;cursor:pointer}
+.rcx{background:none;border:0;color:var(--sub);font-size:13px;cursor:pointer;text-decoration:underline;min-height:34px}
+.cands .rc{background:var(--card);border:1px solid var(--line)}
+.cands .rc b{color:var(--or2);font-weight:700;margin-left:4px}
+.meta{font-size:13px;color:var(--sub);margin:14px 0 8px}
+.list{display:grid;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;transition:transform .12s}
+.card:active{transform:scale(.985)}
+.card:focus-visible,.vc:focus-visible,.rc:focus-visible,select:focus-visible,.more:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.r1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nm{font-weight:800;font-size:16px;letter-spacing:-.01em}
+.vd{flex:none;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--chip)}
+.r2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.spec{border:2px solid var(--ink);border-radius:7px;padding:2px 9px;font:700 16px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr{flex:none;color:var(--or2);font-size:24px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr small{font-size:14px;margin-left:2px}
+.pr.na{font-size:14px;color:var(--sub)}
+.r3{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tg{font-size:13px;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tg.ok{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+.tg.w{color:var(--or2)}
+.ex{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
+.more{display:block;width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.empty h2{font-size:17px;margin:18px 0 2px}
+.empty p{margin:0 0 12px}
+.foot{font-size:13px;color:var(--sub);margin-top:18px;line-height:1.7}
+.foot b{color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--tst);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;pointer-events:none;transition:.2s;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#dlg{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+#dlg.on{display:flex}
+.sheet{background:var(--card);border-radius:16px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom,0px)}
+.sheet h3{margin:0 0 10px;font-size:18px}
+.sheet ol{margin:0 0 6px;padding-left:20px}
+.sheet li{margin:4px 0}
+.sheet p{font-size:14px;color:var(--sub);margin:8px 0 14px}
+.sheet button{width:100%;min-height:46px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.card,#toast{transition:none}}
+@media (max-width:380px){h1{font-size:15px}.pr{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><span class="brand">유진코</span><h1>구매처 단가·포장단위</h1><button class="home" id="homeBtn" type="button">⌂ 홈 화면 추가</button></div>
+  <div class="sbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="품목·규격 검색 (예: 웨지앙카 10x120, m315)" aria-label="품목·규격 검색">
+    <button id="clr" type="button" aria-label="검색어 지우기">✕</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div></header>
+<main><div class="wrap">
+  <div class="chips" id="vend"></div>
+  <div class="sel">
+    <select id="cat" aria-label="대분류"></select>
+    <select id="sort" aria-label="정렬">
+      <option value="rel">정확도순</option>
+      <option value="asc">단가 낮은순</option>
+      <option value="desc">단가 높은순</option>
+      <option value="ord">단가표 순서</option>
+    </select>
+  </div>
+  <div id="recentBox"></div>
+  <div id="out"></div>
+  <div class="foot" id="foot"></div>
+</div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="sheet">
+  <h3 id="dlgT">바탕화면(홈 화면)에 추가</h3>
+  <ol>
+    <li><b>안드로이드 크롬</b>: 오른쪽 위 ⋮ → <b>홈 화면에 추가</b></li>
+    <li><b>아이폰 사파리</b>: 아래 공유 버튼 □↑ → <b>홈 화면에 추가</b></li>
+    <li><b>PC 크롬·엣지</b>: 주소창 오른쪽 ⋯ → <b>바로가기 만들기</b> 또는 즐겨찾기</li>
+  </ol>
+  <p>한 번 추가하면 아이콘을 눌러 바로 검색할 수 있습니다. claude.ai에 로그인된 브라우저에서 열어야 합니다.</p>
+  <button type="button" id="dlgClose">확인</button>
+</div></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'':(Number.isInteger(n)?n.toLocaleString('ko-KR'):n.toLocaleString('ko-KR',{maximumFractionDigits:2}));
+
+/* ---- 정규화·별칭 ---- */
+const norm=s=>String(s).toLowerCase().replace(/(\d)\s*\/\s*(\d)/g,'$1f$2').replace(/[×*ｘ]/g,'x').replace(/[\s()\-\/,·._]+/g,'').replace(/["“”]/g,'in');
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
+/* 검색어 쪽 동의어 → 단가표 표기 */
+const CANON=[[/플랜지|프랜지|후란지|flange/g,'후렌지'],[/앵커|앙커|anchor/g,'앙카'],[/와샤|워셔|washer/g,'와셔'],[/나트|nut/g,'너트'],[/bolt|볼토/g,'볼트'],[/(?<!후)렌지|렌찌|wrench/g,'렌치'],[/hex|헥사/g,'육각'],
+ [/sus|sts|스테인리스|스테인레스|스텐레스|스뎅|서스|stainless/g,'스텐'],[/스틸|steel/g,'철'],[/nylon|나이론|nyloc/g,'나일론'],[/새클|섀클|shackle/g,'샤클'],[/카라비너|carabiner|스냅훅/g,'비너'],[/eye/g,'아이'],[/wing|나비/g,'윙'],
+ [/wedge|웻지/g,'웨지'],[/셋트/g,'세트'],[/turnbuckle/g,'턴버클'],[/dome|돔/g,'캡'],[/spring/g,'스프링'],[/소켓|socket|캡스크류/g,'유두'],[/세트스크류|무두볼트/g,'무두'],[/버튼|button/g,'둥근'],[/quicklink/g,'퀵링크'],[/wireclip|와이어크립/g,'와이어클립']];
+const canon=t=>CANON.reduce((a,[re,to])=>a.replace(re,to),t);
+const CAT=n=>/앙카/.test(n)?'앙카':/와셔/.test(n)?'와셔':/턴버클|와이어클립|아이볼트|샤클|비너|퀵링크/.test(n)?'리깅·와이어':/렌치볼트/.test(n)?'렌치볼트':/너트/.test(n)?'너트':/볼트/.test(n)?'볼트':'기타';
+const ROWS=D.rows.map((r,i)=>{
+  const item=D.items[r[1]],spec=r[2],all=item+' '+spec;
+  const mat=(/304|316|201|스텐/.test(all)?'스텐 ':'')+(/철|10\.9|12\.9|45H/i.test(all)?'철 ':'');
+  const ni=norm(item),ns=norm(spec);
+  return {i,v:r[0],item,spec,price:r[3],pack:r[4],small:r[5],inp:r[6],cat:CAT(item),ni,ns,nsx:ns.replace(/x/g,''),na:norm(mat),ch:cho(item.replace(/\s/g,''))};
+});
+const CATS=[...new Set(ROWS.map(r=>r.cat))];
+
+/* ---- 상태 ---- */
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const st={q:'',v:ls.get('gp_v',-1),cat:ls.get('gp_cat',''),sort:ls.get('gp_sort','rel'),lim:60};
+let recent=ls.get('gp_recent',[]);
+
+/* ---- 검색 ---- */
+function tokens(q){
+  return q.trim().replace(/(\d)\s*\/\s*(\d)/g,'$1f$2').split(/\s+/).map(t=>canon(t.toLowerCase())).flatMap(t=>t.split(/(?<=[가-힣ㄱ-ㅎ])(?=[0-9a-z])|(?<=[0-9])(?=[가-힣])/)).flatMap(t=>{const m=t.match(/^(스텐|철)(.+)$/);return m&&!/^\d/.test(m[2])?[m[1],m[2]]:[t]}).map(norm).filter(Boolean);
+}
+function score(r,toks){
+  let s=0,exact=false;
+  for(const t of toks){
+    const isCho=/^[ㄱ-ㅎ]+$/.test(t);
+    let m=0;
+    if(r.ns===t||r.nsx===t){m=100;exact=true}
+    else if(r.ns.startsWith(t)&&/^(x|[가-힣]|$)/.test(r.ns.slice(t.length)||'')){m=60}
+    else if(r.nsx.startsWith(t)&&t.length>=3&&/^[a-z]/.test(t)){m=45}
+    else if(r.ni.startsWith(t)){m=35}
+    else if(r.ni.includes(t)){m=25}
+    else if(r.ns.includes(t)){m=12}
+    else if(t.length>=2&&r.nsx.includes(t)&&/[a-z]/.test(t)){m=8}
+    else if(r.na.includes(t)){m=18}
+    else if(isCho&&r.ch.includes(t)){m=20}
+    if(!m)return null;
+    s+=m;
+  }
+  return {s:s-r.ni.length*.05,exact};
+}
+function run(){
+  const toks=tokens(st.q);
+  let res=[];
+  for(const r of ROWS){
+    if(st.v>=0&&r.v!==st.v)continue;
+    if(st.cat&&r.cat!==st.cat)continue;
+    if(!toks.length){res.push({r,s:0,exact:false});continue}
+    const sc=score(r,toks);if(sc)res.push({r,...sc});
+  }
+  const P=x=>x.r.price==null?Infinity:x.r.price;
+  if(st.sort==='rel')res.sort((a,b)=>b.s-a.s||a.r.i-b.r.i);
+  else if(st.sort==='asc')res.sort((a,b)=>P(a)-P(b)||a.r.i-b.r.i);
+  else if(st.sort==='desc')res.sort((a,b)=>(b.r.price??-1)-(a.r.price??-1)||a.r.i-b.r.i);
+  else res.sort((a,b)=>a.r.i-b.r.i);
+  return {res,toks};
+}
+
+/* ---- 렌더 ---- */
+function renderVend(){
+  const cnt=v=>ROWS.filter(r=>v<0||r.v===v).length;
+  $('vend').innerHTML=[-1,...D.vendors.map((_,i)=>i)].map(v=>`<button type="button" class="vc" data-v="${v}" aria-pressed="${st.v===v}">${v<0?'전체':esc(D.vendors[v].name)}<small>${cnt(v).toLocaleString()}</small></button>`).join('');
+}
+function renderCat(){
+  $('cat').innerHTML=`<option value="">대분류 전체</option>`+CATS.map(c=>`<option value="${esc(c)}"${c===st.cat?' selected':''}>${esc(c)}</option>`).join('');
+  $('sort').value=st.sort;
+}
+function renderRecent(){
+  $('recentBox').innerHTML=recent.length?`<div class="lbl">최근 검색</div><div class="chips">${recent.map(t=>`<button type="button" class="rc" data-q="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="rcx" id="rcClear">지우기</button></div>`:'';
+}
+function card(x){
+  const r=x.r,vn=D.vendors[r.v].name;
+  const pr=r.price==null?`<span class="pr na">단가 미표기</span>`:`<span class="pr">${fmt(r.price)}<small>원</small></span>`;
+  const pk=r.pack==null?`<span class="tg w">포장 미표기</span>`:`<span class="tg">포장 ${fmt(r.pack)}</span>`;
+  const sm=`<span class="tg">${r.small?'소포장 '+esc(r.small):'소포장 없음'}</span>`;
+  const tot=r.price!=null&&r.pack!=null?`<span class="ex">1포장 ${fmt(Math.round(r.price*r.pack))}원</span>`:'';
+  return `<button type="button" class="card" data-i="${r.i}"><div class="r1"><span class="nm">${esc(r.item)}</span><span class="vd">${esc(vn)}</span></div><div class="r2"><span class="spec">${esc(r.spec)}</span>${pr}</div><div class="r3">${pk}${sm}${x.exact?'<span class="tg ok">일치</span>':''}${tot}</div></button>`;
+}
+function render(){
+  $('clr').style.display=st.q?'block':'none';
+  const {res,toks}=run();
+  // 힌트: 해석된 검색어
+  $('hint').textContent=toks.length?'검색 해석: '+toks.join(' · '):'';
+  let h='';
+  if(!toks.length&&!st.cat&&st.v<0){
+    h=`<div class="empty"><h2>품목명이나 규격으로 검색하세요.</h2><p>대충 쳐도 찾아집니다 — 한글·영문·띄어쓰기·초성(ㅇㄱㄴㅌ) 무관.</p><div class="chips">${['웨지앙카 10x120','m315','플랜지너트','sus 육각볼트 m8','세트앙카 3/8','샤클'].map(t=>`<button type="button" class="rc" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+  }else{
+    const groups={};res.forEach(x=>{groups[x.r.item]=(groups[x.r.item]||0)+1});
+    const gk=Object.keys(groups);
+    h+=`<div class="meta">검색결과 ${res.length.toLocaleString()}건${gk.length>1&&res.length>30?' · 품목을 눌러 좁혀보세요':''}</div>`;
+    if(gk.length>1&&toks.length)h+=`<div class="chips cands" style="margin-bottom:12px">${gk.slice(0,10).map(k=>`<button type="button" class="rc" data-item="${esc(k)}">${esc(k)}<b>${groups[k]}</b></button>`).join('')}</div>`;
+    if(!res.length)h+=`<div class="empty"><p>찾는 규격이 없습니다. 규격만(예: m8x20) 또는 품목만 넣어보세요.</p></div>`;
+    h+=`<div class="list">${res.slice(0,st.lim).map(card).join('')}</div>`;
+    if(res.length>st.lim)h+=`<button type="button" class="more" id="more">더 보기 (${(res.length-st.lim).toLocaleString()}건 남음)</button>`;
+  }
+  $('out').innerHTML=h;
+}
+$('foot').innerHTML=D.vendors.map(v=>`<b>${esc(v.name)}</b> 단가 기준일: ${esc(v.date)} 시행 · ${v.count.toLocaleString()}개 규격`).join('<br>')+'<br>단가는 개당(원, 단가표 기준) · 1포장 금액 = 단가×포장 · 카드를 탭하면 내용이 복사됩니다<br>새 단가표가 나오면 엑셀을 Claude에게 보내 업데이트하세요.';
+
+/* ---- 동작 ---- */
+function saveRecent(t){t=t.trim();if(!t)return;recent=[t,...recent.filter(x=>x!==t)].slice(0,8);ls.set('gp_recent',recent);renderRecent()}
+let tm;
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.lim=60;render();clearTimeout(tm);tm=setTimeout(()=>{if(tokens(st.q).length&&run().res.length)saveRecent(st.q)},1500)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){saveRecent(st.q);e.target.blur()}});
+$('clr').addEventListener('click',()=>{st.q='';$('q').value='';render();$('q').focus()});
+$('cat').addEventListener('change',e=>{st.cat=e.target.value;ls.set('gp_cat',st.cat);st.lim=60;render()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;ls.set('gp_sort',st.sort);render()});
+function setQ(t){st.q=t;$('q').value=t;st.lim=60;render();window.scrollTo({top:0})}
+document.addEventListener('click',async e=>{
+  const v=e.target.closest('.vc');if(v){st.v=+v.dataset.v;ls.set('gp_v',st.v);st.lim=60;renderVend();render();return}
+  const rc=e.target.closest('[data-q]');if(rc){setQ(rc.dataset.q);saveRecent(rc.dataset.q);return}
+  const it=e.target.closest('[data-item]');if(it){
+    const specT=st.q.trim().split(/\s+/).filter(t=>/\d/.test(t));
+    setQ([it.dataset.item.replace(/\s*[-\/].*$/,'').replace(/\s+/g,''),...specT].join(' '));return}
+  if(e.target.id==='rcClear'){recent=[];ls.set('gp_recent',recent);renderRecent();return}
+  if(e.target.id==='more'){st.lim+=60;render();return}
+  const c=e.target.closest('.card');if(c){
+    const r=ROWS[+c.dataset.i];
+    const txt=`[${D.vendors[r.v].name}] ${r.item} ${r.spec} · 단가 ${r.price==null?'미표기':fmt(r.price)+'원'} · 포장 ${r.pack==null?'미표기':fmt(r.pack)} · ${r.small?'소포장 '+r.small:'소포장 없음'}`;
+    let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(err){
+      try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+    toast(ok?'복사됨 · '+r.item+' '+r.spec:'복사가 막혀 있습니다 — 길게 눌러 선택하세요');
+    if(st.q)saveRecent(st.q);
+  }
+});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+$('homeBtn').addEventListener('click',()=>$('dlg').classList.add('on'));
+$('dlgClose').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').classList.remove('on')});
+
+renderVend();renderCat();renderRecent();render();
+}
+</script>
+</body>
+</html>
