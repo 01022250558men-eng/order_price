@@ -64,6 +64,7 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
 .tg{font-size:13px;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .tg.ok{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
 .tg.w{color:var(--or2)}
+.note{margin-top:8px;font-size:13px;color:var(--ink);background:light-dark(#fff4ec,#2e2117);border-radius:6px;padding:5px 9px}
 .ex{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
 .more{display:block;width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 .empty h2{font-size:17px;margin:18px 0 2px}
@@ -129,22 +130,23 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=n=>n==null?'':(Number.isInteger(n)?n.toLocaleString('ko-KR'):n.toLocaleString('ko-KR',{maximumFractionDigits:2}));
 
 /* ---- 정규화·별칭 ---- */
-const norm=s=>String(s).toLowerCase().replace(/(\d)\s*\/\s*(\d)/g,'$1f$2').replace(/[×*ｘ]/g,'x').replace(/[\s()\-\/,·._]+/g,'').replace(/["“”]/g,'in');
+const norm=s=>String(s).toLowerCase().replace(/(\d)\s*\/\s*(\d)/g,'$1f$2').replace(/[×*ｘ]/g,'x').replace(/[\s()\-\/,·._]+/g,'').replace(/["“”″]/g,'');
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
 /* 검색어 쪽 동의어 → 단가표 표기 */
 const CANON=[[/플랜지|프랜지|후란지|flange/g,'후렌지'],[/앵커|앙커|anchor/g,'앙카'],[/와샤|워셔|washer/g,'와셔'],[/나트|nut/g,'너트'],[/bolt|볼토/g,'볼트'],[/(?<!후)렌지|렌찌|wrench/g,'렌치'],[/hex|헥사/g,'육각'],
  [/sus|sts|스테인리스|스테인레스|스텐레스|스뎅|서스|stainless/g,'스텐'],[/스틸|steel/g,'철'],[/nylon|나이론|nyloc/g,'나일론'],[/새클|섀클|shackle/g,'샤클'],[/카라비너|carabiner|스냅훅/g,'비너'],[/eye/g,'아이'],[/wing|나비/g,'윙'],
- [/wedge|웻지/g,'웨지'],[/셋트/g,'세트'],[/turnbuckle/g,'턴버클'],[/dome|돔/g,'캡'],[/spring/g,'스프링'],[/소켓|socket|캡스크류/g,'유두'],[/세트스크류|무두볼트/g,'무두'],[/버튼|button/g,'둥근'],[/quicklink/g,'퀵링크'],[/wireclip|와이어크립/g,'와이어클립']];
+ [/wedge|웻지/g,'웨지'],[/셋트/g,'세트'],[/turnbuckle/g,'턴버클'],[/dome|돔/g,'캡'],[/spring/g,'스프링'],[/소켓|socket|캡스크류/g,'유두'],[/세트스크류|무두볼트/g,'무두'],[/버튼|button/g,'둥근'],[/quicklink/g,'퀵링크'],[/wireclip|크립/g,'클립'],[/나이롱/g,'나일론'],[/렌지볼트/g,'렌치볼트'],[/용융도금|용융|hdg/g,'용융']];
 const canon=t=>CANON.reduce((a,[re,to])=>a.replace(re,to),t);
-const CAT=n=>/앙카/.test(n)?'앙카':/와셔/.test(n)?'와셔':/턴버클|와이어클립|아이볼트|샤클|비너|퀵링크/.test(n)?'리깅·와이어':/렌치볼트/.test(n)?'렌치볼트':/너트/.test(n)?'너트':/볼트/.test(n)?'볼트':'기타';
+const CAT=n=>/앙카|앵커|부럭|인서트/.test(n)?'앙카':/턴버클|와이어|크립|클립|샤클|비너|퀵링크|체인|아이볼트|아이너트|후크|낚줄/.test(n)?'리깅·와이어·체인':/와셔|와샤/.test(n)?'와셔':/행가|브라켓|클램프|새들|화스너|찬넬|앵글|조정판|베이스판|빳지판|까치발|꺽쇠/.test(n)?'행가·브라켓·화스너':/렌치볼트|렌지볼트/.test(n)?'렌치볼트':/유볼트/.test(n)?'유볼트':/전산볼트/.test(n)?'전산볼트':/너트/.test(n)?'너트':/볼트|스크류/.test(n)?'볼트·스크류':/핀|피스/.test(n)?'핀·피스':'기타';
 const ROWS=D.rows.map((r,i)=>{
   const item=D.items[r[1]],spec=r[2],all=item+' '+spec;
-  const mat=(/304|316|201|스텐/.test(all)?'스텐 ':'')+(/철|10\.9|12\.9|45H/i.test(all)?'철 ':'');
-  const ni=norm(item),ns=norm(spec);
-  return {i,v:r[0],item,spec,price:r[3],pack:r[4],small:r[5],inp:r[6],cat:CAT(item),ni,ns,nsx:ns.replace(/x/g,''),na:norm(mat),ch:cho(item.replace(/\s/g,''))};
+  const mat=(/304|316|201|410|스텐/.test(all)?'스텐 ':'')+(/철|10\.9|12\.9|45H|아연|사비|용융|천연색|백색/i.test(all)?'철 ':'');
+  const ni=norm(canon(item.toLowerCase())),ns=norm(spec);
+  return {i,v:r[0],item,spec,price:r[3],pack:r[4],small:r[5],inp:r[6],note:r[7]||'',cat:CAT(item),ni,ns,nsx:ns.replace(/x/g,''),na:norm(mat),ch:cho(item.replace(/\s/g,''))};
 });
-const CATS=[...new Set(ROWS.map(r=>r.cat))];
+const CORD=['볼트·스크류','렌치볼트','전산볼트','유볼트','너트','와셔','앙카','핀·피스','행가·브라켓·화스너','리깅·와이어·체인','기타'];
+const CATS=CORD.filter(c=>ROWS.some(r=>r.cat===c));
 
 /* ---- 상태 ---- */
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -163,6 +165,7 @@ function score(r,toks){
     if(r.ns===t||r.nsx===t){m=100;exact=true}
     else if(r.ns.startsWith(t)&&/^(x|[가-힣]|$)/.test(r.ns.slice(t.length)||'')){m=60}
     else if(r.nsx.startsWith(t)&&t.length>=3&&/^[a-z]/.test(t)){m=45}
+    else if(/^\d+$/.test(t)&&r.ns.split('x').includes(t)){m=40}
     else if(r.ni.startsWith(t)){m=35}
     else if(r.ni.includes(t)){m=25}
     else if(r.ns.includes(t)){m=12}
@@ -209,7 +212,7 @@ function card(x){
   const pk=r.pack==null?`<span class="tg w">포장 미표기</span>`:`<span class="tg">포장 ${fmt(r.pack)}</span>`;
   const sm=`<span class="tg">${r.small?'소포장 '+esc(r.small):'소포장 없음'}</span>`;
   const tot=r.price!=null&&r.pack!=null?`<span class="ex">1포장 ${fmt(Math.round(r.price*r.pack))}원</span>`:'';
-  return `<button type="button" class="card" data-i="${r.i}"><div class="r1"><span class="nm">${esc(r.item)}</span><span class="vd">${esc(vn)}</span></div><div class="r2"><span class="spec">${esc(r.spec)}</span>${pr}</div><div class="r3">${pk}${sm}${x.exact?'<span class="tg ok">일치</span>':''}${tot}</div></button>`;
+  return `<button type="button" class="card" data-i="${r.i}"><div class="r1"><span class="nm">${esc(r.item)}</span><span class="vd">${esc(vn)}</span></div><div class="r2"><span class="spec">${esc(r.spec)}</span>${pr}</div><div class="r3">${pk}${sm}${x.exact?'<span class="tg ok">일치</span>':''}${tot}</div>${r.note?`<div class="note">${esc(r.note)}</div>`:''}</button>`;
 }
 function render(){
   $('clr').style.display=st.q?'block':'none';
@@ -218,7 +221,7 @@ function render(){
   $('hint').textContent=toks.length?'검색 해석: '+toks.join(' · '):'';
   let h='';
   if(!toks.length&&!st.cat&&st.v<0){
-    h=`<div class="empty"><h2>품목명이나 규격으로 검색하세요.</h2><p>대충 쳐도 찾아집니다 — 한글·영문·띄어쓰기·초성(ㅇㄱㄴㅌ) 무관.</p><div class="chips">${['웨지앙카 10x120','m315','플랜지너트','sus 육각볼트 m8','세트앙카 3/8','샤클'].map(t=>`<button type="button" class="rc" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+    h=`<div class="empty"><h2>품목명이나 규격으로 검색하세요.</h2><p>대충 쳐도 찾아집니다 — 한글·영문·띄어쓰기·초성(ㅇㄱㄴㅌ) 무관.</p><div class="chips">${['웨지앙카 10x120','m315','플랜지너트','셋트앙카 3/8x100','전산볼트 3/8','케미칼앙카'].map(t=>`<button type="button" class="rc" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
   }else{
     const groups={};res.forEach(x=>{groups[x.r.item]=(groups[x.r.item]||0)+1});
     const gk=Object.keys(groups);
@@ -251,7 +254,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='more'){st.lim+=60;render();return}
   const c=e.target.closest('.card');if(c){
     const r=ROWS[+c.dataset.i];
-    const txt=`[${D.vendors[r.v].name}] ${r.item} ${r.spec} · 단가 ${r.price==null?'미표기':fmt(r.price)+'원'} · 포장 ${r.pack==null?'미표기':fmt(r.pack)} · ${r.small?'소포장 '+r.small:'소포장 없음'}`;
+    const txt=`[${D.vendors[r.v].name}] ${r.item} ${r.spec} · 단가 ${r.price==null?'미표기':fmt(r.price)+'원'} · 포장 ${r.pack==null?'미표기':fmt(r.pack)} · ${r.small?'소포장 '+r.small:'소포장 없음'}${r.note?' · '+r.note:''}`;
     let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(err){
       try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
     toast(ok?'복사됨 · '+r.item+' '+r.spec:'복사가 막혀 있습니다 — 길게 눌러 선택하세요');
